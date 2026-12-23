@@ -1,0 +1,148 @@
+
+.site-header {
+  width: 100%;
+  background: rgba(250, 249, 246, 0.94);
+  border-bottom: 1px solid #ece9e2;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+}
+
+.container {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.navbar {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: #24231f;
+}
+
+.brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: #eee8de;
+  border-radius: 12px;
+  color: #a77753;
+}
+
+.brand strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.brand small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #928a7e;
+  margin-top: 4px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.nav-links > a {
+  text-decoration: none;
+  color: #57534d;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-links > a:hover {
+  color: #a77753;
+}
+
+.nav-links .nav-login {
+  margin-left: 12px;
+}
+
+.nav-links .nav-join {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #24231f;
+  color: white;
+  padding: 13px 19px;
+  border-radius: 7px;
+}
+
+.nav-links .nav-join:hover {
+  background: #a77753;
+  color: white;
+}
+
+.mobile-menu-button {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: #24231f;
+  cursor: pointer;
+}
+
+@media (max-width: 850px) {
+  .navbar {
+    min-height: 72px;
+  }
+
+  .mobile-menu-button {
+    display: grid;
+    place-items: center;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 0;
+    width: 100%;
+    padding: 22px 24px;
+    background: #faf9f6;
+    border-bottom: 1px solid #e9e4da;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .nav-links.nav-open {
+    display: flex;
+  }
+
+  .nav-links .nav-login {
+    margin-left: 0;
+  }
+
+  .nav-links .nav-join {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .brand strong {
+    font-size: 17px;
+  }
+}

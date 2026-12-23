@@ -1,0 +1,142 @@
+
+/* =====================================
+   COMPUTERCLASSES LOADING SYSTEM
+===================================== */
+
+.cc-page-loader {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: #f8f7f4;
+  color: #292720;
+}
+
+.cc-loader-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cc-loader-brand h2 {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  margin: 0;
+}
+
+.cc-loader-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #a47b50;
+  color: white;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.cc-loader-track {
+  width: 180px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e9e3da;
+}
+
+.cc-loader-track span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: #a47b50;
+  animation: ccProgress 1.4s ease-in-out infinite;
+}
+
+.cc-page-loader p {
+  color: #625b51;
+  font-size: 14px;
+}
+
+@keyframes ccProgress {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(340%); }
+}
+
+/* Skeleton */
+
+.cc-skeleton-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cc-skeleton-item {
+  padding: 14px;
+  border-bottom: 1px solid #eeeae4;
+}
+
+.cc-skeleton-line {
+  height: 14px;
+  margin: 12px 0;
+  border-radius: 7px;
+  background: #eeeae4;
+  animation: ccSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+.cc-skeleton-line.short { width: 35%; }
+.cc-skeleton-line.medium { width: 60%; }
+.cc-skeleton-line.long { width: 85%; }
+
+@keyframes ccSkeletonPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Spinner and button loader */
+
+.cc-spinner {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #e8e1d6;
+  border-top-color: #a47b50;
+  border-radius: 50%;
+  animation: ccSpin 0.8s linear infinite;
+}
+
+@keyframes ccSpin {
+  to { transform: rotate(360deg); }
+}
+
+.cc-button-loader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+/* Overlay */
+
+.cc-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(248, 247, 244, 0.88);
+  color: #292720;
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-spinner,
+  .cc-loader-track span,
+  .cc-skeleton-line {
+    animation: none;
+  }
+}

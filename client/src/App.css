@@ -1,0 +1,48 @@
+
+#root {
+  min-height: 100vh;
+}
+
+.login-placeholder {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #f8f7f3;
+  padding: 24px;
+  text-align: center;
+}
+
+.login-placeholder > div {
+  max-width: 420px;
+  background: white;
+  padding: 55px 40px;
+  border: 1px solid #ece8df;
+  border-radius: 12px;
+}
+
+.login-placeholder h1 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  color: #292721;
+}
+
+.login-placeholder p {
+  color: #a77c5b;
+}
+
+.login-placeholder span {
+  display: block;
+  color: #777168;
+  font-size: 13px;
+  margin: 25px 0;
+}
+
+.login-placeholder a {
+  display: inline-block;
+  background: #24231f;
+  color: white;
+  text-decoration: none;
+  padding: 13px 22px;
+  border-radius: 6px;
+  font-size: 13px;
+}
