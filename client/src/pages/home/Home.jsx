@@ -12,7 +12,9 @@ import {
   GraduationCap,
   CheckCircle2,
   Sparkles,
-} from "lucide-react";
+} 
+
+from "lucide-react";
 
 import Navbar from "../../components/navbar/Navbar";
 import Footer from "../../components/navbar/Footer";
