@@ -1,16 +1,16 @@
-
 import { GraduationCap, Mail, Phone, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 import "../../styles/Footer.css";
 
 function Footer() {
   return (
-    <footer className="site-footer" id="contact">
+    <footer className="site-footer">
       <div className="container footer-grid">
         <div className="footer-brand">
-          <div className="footer-logo">
+          <Link to="/" className="footer-logo">
             <GraduationCap size={25} />
             <span>ComputerClasses</span>
-          </div>
+          </Link>
 
           <p>
             Building knowledge, developing skills and preparing
@@ -20,24 +20,52 @@ function Footer() {
 
         <div className="footer-column">
           <h3>Explore</h3>
-          <a href="#home">Home</a>
-          <a href="#about">About Us</a>
-          <a href="#courses">Our Courses</a>
-          <a href="#features">Why Choose Us</a>
+          <Link to="/">Home</Link>
+          <Link to="/about">About Us</Link>
+          <Link to="/courses">Our Courses</Link>
+          <Link to="/why-us">Why Choose Us</Link>
+          <Link to="/contact">Contact</Link>
+          <Link to="/admission">Admission</Link>
         </div>
 
         <div className="footer-column">
           <h3>Contact Us</h3>
-          <p><MapPin size={16} /> Jaunpur, Uttar Pradesh, India</p>
-          <p><Mail size={16} /> kunal3006b@gmail.com</p>
-          <p><Phone size={16} /> 8115026277</p>
-          <p><Mail size={16} /> hrishikeshsingh@gmail.com</p>
-          < p><Phone size={16} />9161687576</p>
+
+          <p>
+            <MapPin size={16} />
+            Jaunpur, Uttar Pradesh, India
+          </p>
+
+          <p>
+            <Mail size={16} />
+            <a href="mailto:kunal3006b@gmail.com">
+              kunal3006b@gmail.com
+            </a>
+          </p>
+
+          <p>
+            <Phone size={16} />
+            <a href="tel:8115026277">8115026277</a>
+          </p>
+
+          <p>
+            <Mail size={16} />
+            <a href="mailto:hrishikeshsingh@gmail.com">
+              hrishikeshsingh@gmail.com
+            </a>
+          </p>
+
+          <p>
+            <Phone size={16} />
+            <a href="tel:9161687576">9161687576</a>
+          </p>
         </div>
       </div>
 
       <div className="footer-bottom container">
-        <span>© {new Date().getFullYear()} ComputerClasses. All rights reserved.</span>
+        <span>
+          © {new Date().getFullYear()} ComputerClasses. All rights reserved.
+        </span>
         <span>Learn with purpose. Grow with confidence.</span>
       </div>
     </footer>

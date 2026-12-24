@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import { Menu, X, GraduationCap, ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 import "../../styles/Navbar.css";
 
 function Navbar() {
@@ -9,45 +8,58 @@ function Navbar() {
 
   const closeMenu = () => setMenuOpen(false);
 
+  const navItems = [
+    { name: "Home", path: "/" },
+    { name: "About", path: "/about" },
+    { name: "Courses", path: "/courses" },
+    { name: "Why Us", path: "/why-us" },
+    { name: "Contact", path: "/contact" },
+  ];
+
   return (
     <header className="site-header">
       <nav className="navbar container">
-        <a href="#home" className="brand" onClick={closeMenu}>
+        <Link to="/" className="brand" onClick={closeMenu}>
           <span className="brand-icon">
             <GraduationCap size={25} strokeWidth={1.7} />
           </span>
+
           <span>
             <strong>ComputerClasses</strong>
             <small>LEARN · GROW · SUCCEED</small>
           </span>
-        </a>
+        </Link>
 
         <button
+          type="button"
           className="mobile-menu-button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
 
         <div className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
-          <a href="#home" onClick={closeMenu}>Home</a>
-          <a href="#about" onClick={closeMenu}>About</a>
-          <a href="#courses" onClick={closeMenu}>Courses</a>
-          <a href="#features" onClick={closeMenu}>Why Us</a>
-          <a href="#contact" onClick={closeMenu}>Contact</a>
+          {navItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === "/"}
+              onClick={closeMenu}
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              {item.name}
+            </NavLink>
+          ))}
 
           <Link to="/login" className="nav-login" onClick={closeMenu}>
             Login
           </Link>
 
-          <a
-            href="#admission"
-            className="nav-join"
-            onClick={closeMenu}
-          >
+          <Link to="/admission" className="nav-join" onClick={closeMenu}>
             Join Now <ArrowUpRight size={16} />
-          </a>
+          </Link>
         </div>
       </nav>
     </header>

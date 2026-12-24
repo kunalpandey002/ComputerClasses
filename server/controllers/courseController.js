@@ -398,3 +398,28 @@ export const updateCourseStatus = async (req, res) => {
     });
   }
 };
+
+
+// ======================================
+// GET ACTIVE COURSES (PUBLIC WEBSITE)
+// ======================================
+export const getPublicCourses = async (req, res) => {
+  try {
+    const courses = await Course.find({ status: "active" })
+      .select("name code category duration fees description")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      total: courses.length,
+      courses,
+    });
+  } catch (error) {
+    console.error("Get public courses error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch courses.",
+    });
+  }
+};

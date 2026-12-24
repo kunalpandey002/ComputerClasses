@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -9,11 +10,15 @@ import {
   getCourseById,
   updateCourse,
   updateCourseStatus,
+  getPublicCourses,
 } from "../controllers/courseController.js";
 
 const router = express.Router();
 
-// Admin only
+// Public route - no login required
+router.get("/public", getPublicCourses);
+
+// Admin only routes
 router.use(authMiddleware, roleMiddleware("admin"));
 
 router.post("/", createCourse);
