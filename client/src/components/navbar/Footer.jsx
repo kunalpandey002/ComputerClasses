@@ -83,7 +83,7 @@ function Footer() {
               </div>
             </div>
 
-            <a
+            {/* <a
               href="mailto:kunal3006b@gmail.com"
               className="footer-contact-item"
             >
@@ -95,9 +95,9 @@ function Footer() {
                 <small>EMAIL ADDRESS</small>
                 <p>kunal3006b@gmail.com</p>
               </div>
-            </a>
+            </a> */}
 
-            <a
+            {/* <a
               href="tel:8115026277"
               className="footer-contact-item"
             >
@@ -109,7 +109,7 @@ function Footer() {
                 <small>PHONE NUMBER</small>
                 <p>8115026277</p>
               </div>
-            </a>
+            </a> */}
 
             <a
               href="mailto:hrishikeshsingh@gmail.com"
@@ -135,7 +135,7 @@ function Footer() {
 
               <div>
                 <small>ENQUIRY NUMBER</small>
-                <p>9161687576</p>
+                <p>+91 9161687576</p>
               </div>
             </a>
           </div>
@@ -147,7 +147,7 @@ function Footer() {
         <div className="footer-bottom container">
           <p>
             © {new Date().getFullYear()}{" "}
-            <strong>ComputerClasses.</strong> All rights reserved.
+            <strong>ComputerClasses.</strong> website developed by Kunal & Hrishikesh , All rights reserved.
           </p>
 
           <span>
