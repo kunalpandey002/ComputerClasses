@@ -60,10 +60,11 @@ const menuItems = [
   icon: CalendarCheck,
   path: "/admin/attendance",
 },
-  {
-    name: "Fees & Payments",
-    icon: Wallet,
-  },
+ {
+  name: "Fees & Payments",
+  icon: Wallet,
+  path: "/admin/fees",
+},
   {
     name: "Examinations",
     icon: FileText,

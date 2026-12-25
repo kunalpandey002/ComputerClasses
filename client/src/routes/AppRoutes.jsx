@@ -25,7 +25,7 @@ import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "../components/common/ProtectedRoute";
 
 import Attendance from "../pages/admin/Attendance";
-
+import Fees from "../pages/admin/Fees";
 function AppRoutes() {
   const location = useLocation();
 
@@ -67,6 +67,7 @@ function AppRoutes() {
               <Route path="batches" element={<Batches />} />
               <Route path="admissions" element={<Admissions />} />
               <Route path="attendance" element={<Attendance />} />
+              <Route path="fees" element={<Fees />} />
             </Route>
           </Route>
 

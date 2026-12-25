@@ -10,6 +10,8 @@ import courseRoutes from "./routes/courseRoutes.js";
 import batchRoutes from "./routes/batchRoutes.js";
 import admissionRoutes from "./routes/admissionRoutes.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
+import feeRoutes from "./routes/feeRoutes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -49,6 +51,7 @@ app.use("/api/courses", courseRoutes);
 app.use("/api/batches", batchRoutes);
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/fees", feeRoutes);
 
 // NOT FOUND
 app.use((req, res) => {
