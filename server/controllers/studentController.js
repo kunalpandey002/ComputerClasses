@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 
 import User from "../models/User.js";
 import Student from "../models/Student.js";
+import Batch from "../models/Batch.js";
 
 // Generate unique enrollment number
 const generateEnrollmentNumber = () => {
@@ -14,8 +15,44 @@ const generateEnrollmentNumber = () => {
 };
 
 // Escape special regex characters
-const escapeRegex = (value) =>
+const escapeRegex = (value = "") =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Validate and fetch an active batch with available capacity
+const validateBatchAssignment = async (batchId, excludeStudentId = null) => {
+  if (!batchId) {
+    return { batch: null };
+  }
+
+  if (!mongoose.isValidObjectId(batchId)) {
+    return { error: "Invalid batch selected." };
+  }
+
+  const batch = await Batch.findById(batchId);
+
+  if (!batch || batch.status !== "active") {
+    return { error: "Please select a valid active batch." };
+  }
+
+  const filter = {
+    batch: batch._id,
+    status: "active",
+  };
+
+  if (excludeStudentId) {
+    filter._id = { $ne: excludeStudentId };
+  }
+
+  const enrolledCount = await Student.countDocuments(filter);
+
+  if (enrolledCount >= batch.maxStudents) {
+    return {
+      error: "Selected batch has reached its maximum capacity.",
+    };
+  }
+
+  return { batch };
+};
 
 // ======================================
 // ADD STUDENT - ADMIN ONLY
@@ -37,6 +74,7 @@ export const createStudent = async (req, res) => {
       education,
       admissionDate,
       remarks,
+      batch: batchId,
     } = req.body || {};
 
     if (
@@ -70,7 +108,6 @@ export const createStudent = async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(normalizedEmail)) {
@@ -90,6 +127,18 @@ export const createStudent = async (req, res) => {
         message: "An account with this email already exists.",
       });
     }
+
+    // Validate batch before creating user
+    const batchResult = await validateBatchAssignment(batchId);
+
+    if (batchResult.error) {
+      return res.status(400).json({
+        success: false,
+        message: batchResult.error,
+      });
+    }
+
+    const selectedBatch = batchResult.batch;
 
     const user = await User.create({
       name: name.trim(),
@@ -111,35 +160,34 @@ export const createStudent = async (req, res) => {
     const student = await Student.create({
       user: user._id,
       enrollmentNumber,
+
       dateOfBirth: dateOfBirth || null,
       gender: gender || "prefer_not_to_say",
       address: address || "",
+
       guardianName: guardianName || "",
       guardianPhone: guardianPhone || "",
+
       education: education || "",
       admissionDate: admissionDate || new Date(),
       remarks: remarks || "",
+
+      // Assign selected batch and its course
+      batch: selectedBatch?._id || null,
+      course: selectedBatch?.course || null,
+
       status: "active",
     });
+
+    const populatedStudent = await Student.findById(student._id)
+      .populate("user", "name email phone status")
+      .populate("batch", "name code")
+      .populate("course", "name code");
 
     return res.status(201).json({
       success: true,
       message: "Student registered successfully.",
-      student: {
-        id: student._id,
-        enrollmentNumber: student.enrollmentNumber,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        dateOfBirth: student.dateOfBirth,
-        gender: student.gender,
-        address: student.address,
-        guardianName: student.guardianName,
-        guardianPhone: student.guardianPhone,
-        education: student.education,
-        admissionDate: student.admissionDate,
-        status: student.status,
-      },
+      student: populatedStudent,
     });
   } catch (error) {
     if (createdUserId) {
@@ -168,6 +216,7 @@ export const createStudent = async (req, res) => {
 export const getStudents = async (req, res) => {
   try {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+
     const limit = Math.min(
       100,
       Math.max(1, Number.parseInt(req.query.limit, 10) || 10)
@@ -206,6 +255,8 @@ export const getStudents = async (req, res) => {
     const [students, total] = await Promise.all([
       Student.find(filter)
         .populate("user", "name email phone status")
+        .populate("batch", "name code")
+        .populate("course", "name code")
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit),
@@ -243,7 +294,9 @@ export const getStudentById = async (req, res) => {
     }
 
     const student = await Student.findById(req.params.id)
-      .populate("user", "name email phone status");
+      .populate("user", "name email phone status")
+      .populate("batch", "name code course status")
+      .populate("course", "name code");
 
     if (!student) {
       return res.status(404).json({
@@ -325,9 +378,7 @@ export const updateStudent = async (req, res) => {
       }
     }
 
-    // ==================================
-    // EMAIL UPDATE
-    // ==================================
+    // Validate email
     if (body.email !== undefined) {
       if (
         typeof body.email !== "string" ||
@@ -340,7 +391,6 @@ export const updateStudent = async (req, res) => {
       }
 
       const normalizedEmail = body.email.trim().toLowerCase();
-
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (!emailRegex.test(normalizedEmail)) {
@@ -350,7 +400,6 @@ export const updateStudent = async (req, res) => {
         });
       }
 
-      // Check whether another account already uses this email
       const existingUser = await User.findOne({
         email: {
           $regex: new RegExp(`^${escapeRegex(normalizedEmail)}$`, "i"),
@@ -366,6 +415,29 @@ export const updateStudent = async (req, res) => {
       }
 
       user.email = normalizedEmail;
+    }
+
+    // Validate batch only when batch field is sent
+    if (body.batch !== undefined) {
+      if (body.batch === "" || body.batch === null) {
+        student.batch = null;
+        student.course = null;
+      } else {
+        const batchResult = await validateBatchAssignment(
+          body.batch,
+          student._id
+        );
+
+        if (batchResult.error) {
+          return res.status(400).json({
+            success: false,
+            message: batchResult.error,
+          });
+        }
+
+        student.batch = batchResult.batch._id;
+        student.course = batchResult.batch.course;
+      }
     }
 
     // Update User fields
@@ -395,30 +467,20 @@ export const updateStudent = async (req, res) => {
       }
     }
 
-    // Save both documents
     await Promise.all([
       user.save(),
       student.save(),
     ]);
 
+    const updatedStudent = await Student.findById(student._id)
+      .populate("user", "name email phone status")
+      .populate("batch", "name code")
+      .populate("course", "name code");
+
     return res.status(200).json({
       success: true,
       message: "Student updated successfully.",
-      student: {
-        id: student._id,
-        enrollmentNumber: student.enrollmentNumber,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        dateOfBirth: student.dateOfBirth,
-        gender: student.gender,
-        address: student.address,
-        guardianName: student.guardianName,
-        guardianPhone: student.guardianPhone,
-        education: student.education,
-        admissionDate: student.admissionDate,
-        status: student.status,
-      },
+      student: updatedStudent,
     });
   } catch (error) {
     console.error("Update student error:", error);

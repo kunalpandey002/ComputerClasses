@@ -24,6 +24,8 @@ import AdminLayout from "../layouts/AdminLayout";
 import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "../components/common/ProtectedRoute";
 
+import Attendance from "../pages/admin/Attendance";
+
 function AppRoutes() {
   const location = useLocation();
 
@@ -48,6 +50,8 @@ function AppRoutes() {
             <Route path="/why-us" element={<WhyUs />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/admission" element={<Admission />} />
+
+            
           </Route>
 
           {/* AUTHENTICATION */}
@@ -62,6 +66,7 @@ function AppRoutes() {
               <Route path="courses" element={<AdminCourses />} />
               <Route path="batches" element={<Batches />} />
               <Route path="admissions" element={<Admissions />} />
+              <Route path="attendance" element={<Attendance />} />
             </Route>
           </Route>
 

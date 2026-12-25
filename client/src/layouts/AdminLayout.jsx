@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import {
@@ -30,7 +30,6 @@ const menuItems = [
     name: "Overview",
     icon: LayoutDashboard,
     path: "/admin/dashboard",
-    active: true,
   },
   {
     name: "Students",
@@ -56,10 +55,11 @@ const menuItems = [
     icon: GraduationCap,
     path: "/admin/admissions",
   },
-  {
-    name: "Attendance",
-    icon: CalendarCheck,
-  },
+ {
+  name: "Attendance",
+  icon: CalendarCheck,
+  path: "/admin/attendance",
+},
   {
     name: "Fees & Payments",
     icon: Wallet,
@@ -88,7 +88,32 @@ function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+  };
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        closeSidebar();
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [sidebarOpen]);
+
   const handleLogout = () => {
+    closeSidebar();
     logout();
     navigate("/login", { replace: true });
   };
@@ -102,138 +127,177 @@ function AdminLayout() {
 
   return (
     <div className="admin-layout">
+      {/* Sidebar background overlay */}
+      <button
+        className={`admin-sidebar-overlay ${
+          sidebarOpen ? "overlay-visible" : ""
+        }`}
+        aria-label="Close navigation menu"
+        tabIndex={sidebarOpen ? 0 : -1}
+        onClick={closeSidebar}
+      />
 
-      {sidebarOpen && (
-        <button
-          className="admin-sidebar-overlay"
-          aria-label="Close sidebar"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
+      {/* Top opening navigation panel */}
       <aside
         className={`admin-sidebar ${
           sidebarOpen ? "sidebar-open" : ""
         }`}
+        aria-hidden={!sidebarOpen}
+        aria-label="Admin navigation"
       >
         <div className="admin-sidebar-brand">
-
           <div className="admin-brand-icon">
-            <GraduationCap size={23} />
+            <GraduationCap size={25} />
           </div>
 
-          <div>
+          <div className="admin-brand-text">
             <h2>ComputerClasses</h2>
             <span>INSTITUTE MANAGEMENT</span>
           </div>
 
+          <div className="admin-brand-tag">
+            ADMIN PANEL
+          </div>
+
           <button
             className="admin-mobile-close"
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeSidebar}
             aria-label="Close menu"
+            tabIndex={sidebarOpen ? 0 : -1}
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className="admin-menu-label">
-          MAIN MENU
-        </div>
-
-        <nav className="admin-navigation">
-
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-
-            return item.path ? (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end
-                onClick={() => setSidebarOpen(false)}
-                className={({ isActive }) =>
-                  `admin-nav-link ${
-                    isActive ? "active" : ""
-                  }`
-                }
-              >
-                <Icon size={18} />
-
-                <span>{item.name}</span>
-
-                {item.active && (
-                  <ChevronRight size={15} />
-                )}
-              </NavLink>
-            ) : (
-              <div
-                className="admin-nav-link disabled"
-                key={item.name}
-              >
-                <Icon size={18} />
-
-                <span>{item.name}</span>
-
-                <span className="admin-coming-soon">
-                  Soon
-                </span>
-              </div>
-            );
-          })}
-
-        </nav>
-
-        <div className="admin-sidebar-bottom">
-
-          <div className="admin-menu-label">
-            PREFERENCES
-          </div>
-
-          <div className="admin-nav-link disabled">
-            <Settings size={18} />
-            <span>Settings</span>
-            <span className="admin-coming-soon">
-              Soon
+        <div className="admin-sidebar-content">
+          <div className="admin-menu-heading">
+            <span className="admin-menu-label">MAIN MENU</span>
+            <span className="admin-menu-count">
+              {menuItems.length} MODULES
             </span>
           </div>
 
-          <button
-            className="admin-logout"
-            onClick={handleLogout}
-          >
-            <LogOut size={18} />
-            <span>Logout</span>
-          </button>
+          <nav className="admin-navigation">
+            {menuItems.map((item, index) => {
+              const Icon = item.icon;
 
+              return item.path ? (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end
+                  tabIndex={sidebarOpen ? 0 : -1}
+                  onClick={closeSidebar}
+                  style={{
+                    "--menu-delay": `${index * 45}ms`,
+                  }}
+                  className={({ isActive }) =>
+                    `admin-nav-link ${
+                      isActive ? "active" : ""
+                    }`
+                  }
+                >
+                  <span className="admin-nav-icon">
+                    <Icon size={19} />
+                  </span>
+
+                  <span className="admin-nav-name">
+                    {item.name}
+                  </span>
+
+                  <ChevronRight
+                    className="admin-nav-arrow"
+                    size={16}
+                  />
+                </NavLink>
+              ) : (
+                <div
+                  className="admin-nav-link disabled"
+                  key={item.name}
+                  style={{
+                    "--menu-delay": `${index * 45}ms`,
+                  }}
+                >
+                  <span className="admin-nav-icon">
+                    <Icon size={19} />
+                  </span>
+
+                  <span className="admin-nav-name">
+                    {item.name}
+                  </span>
+
+                  <span className="admin-coming-soon">
+                    Soon
+                  </span>
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="admin-sidebar-bottom">
+            <div className="admin-menu-heading">
+              <span className="admin-menu-label">
+                PREFERENCES
+              </span>
+            </div>
+
+            <div className="admin-nav-link disabled">
+              <span className="admin-nav-icon">
+                <Settings size={19} />
+              </span>
+
+              <span className="admin-nav-name">Settings</span>
+
+              <span className="admin-coming-soon">Soon</span>
+            </div>
+
+            <button
+              className="admin-logout"
+              onClick={handleLogout}
+              tabIndex={sidebarOpen ? 0 : -1}
+            >
+              <LogOut size={18} />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="admin-sidebar-footer">
+          <span>COMPUTERCLASSES</span>
+          <span>Learning • Growth • Excellence</span>
         </div>
       </aside>
 
+      {/* Main admin area */}
       <div className="admin-main">
-
         <header className="admin-topbar">
-
           <div className="admin-topbar-left">
-
             <button
-              className="admin-menu-toggle"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open menu"
+              className={`admin-menu-toggle ${
+                sidebarOpen ? "menu-toggle-active" : ""
+              }`}
+              onClick={() => setSidebarOpen((previous) => !previous)}
+              aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+              aria-expanded={sidebarOpen}
+              aria-controls="admin-navigation"
             >
-              <Menu size={21} />
+              {sidebarOpen ? (
+                <X size={21} />
+              ) : (
+                <Menu size={21} />
+              )}
             </button>
 
-            <div>
+            <div className="admin-heading">
               <span className="admin-topbar-caption">
                 ADMINISTRATION
               </span>
 
               <h3>Admin Panel</h3>
             </div>
-
           </div>
 
           <div className="admin-topbar-profile">
-
             <div className="admin-profile-info">
               <strong>
                 {user?.name || "Administrator"}
@@ -245,9 +309,7 @@ function AdminLayout() {
             <div className="admin-avatar">
               {initials}
             </div>
-
           </div>
-
         </header>
 
         <main className="admin-content">
@@ -255,10 +317,9 @@ function AdminLayout() {
         </main>
 
         <footer className="admin-footer">
-          © {new Date().getFullYear()} ComputerClasses.
+          © {new Date().getFullYear()} ComputerClasses. website developed by Kunal & Hrishikesh
           All rights reserved.
         </footer>
-
       </div>
     </div>
   );
